@@ -17,14 +17,6 @@ and built on the `stdpopsim <https://stdpopsim.readthedocs.io/>`_ framework.
    Unfold your own myth.
    --- *Rumi*
 
-.. container:: ferdowsi-portrait
-
-   .. image:: _static/ferdowsi_placeholder.png
-      :width: 200px
-      :alt: Ferdowsi portrait (placeholder)
-
-   *Placeholder for Ferdowsi portrait --- to be replaced.*
-
 First steps
 -----------
 
