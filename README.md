@@ -18,7 +18,7 @@ A community-maintained library of population genetic simulation models for
   <br><em>Placeholder for Ferdowsi portrait — to be replaced</em>
 </p>
 
-> See also: [**stdgrimmsim**](https://github.com/kevinkorfmann/stdgrimmsim) — diverse training data from German folklore (32 species, 134 models) · [**stdvoidsim**](https://github.com/kevinkorfmann/stdvoidsim) — stress-testing with extreme Lovecraftian scenarios (40 species, 82 models).
+> See also: [**stdgrimmsim**](https://github.com/kevinkorfmann/stdgrimmsim) — diverse training data from German folklore (32 species, 150 models) · [**stdvoidsim**](https://github.com/kevinkorfmann/stdvoidsim) — stress-testing with extreme Lovecraftian scenarios (40 species, 80 models).
 
 ## Purpose
 
@@ -30,7 +30,7 @@ A community-maintained library of population genetic simulation models for
 |---|---|---|---|
 | **Focus** | Admixture graphs & reticulate histories | Diverse training data & benchmarking | Stress-testing & identifiability limits |
 | **Species** | 36 (Persian mythology) | 32 (German folklore) | 40 (Cthulhu Mythos) |
-| **Models** | 360 (1- to 8-population) | 134 (1- to 4-population) | 82 (1- and 2-population) |
+| **Models** | 360 (1- to 8-population) | 150 (1- to 4-population) | 80 (1- and 2-population) |
 | **Key feature** | Ghost pops, pulse admixture, 5-8 demes | 4-cluster rate architecture | Extreme parameters (Ne=1 to 10^6) |
 | **Parameter range** | Moderate to deep-time | Moderate, plausible | Extreme |
 | **Ploidy** | All diploid | All diploid | Diploid to hexaploid |
@@ -69,7 +69,7 @@ Unlike the other catalogs, every species in stdferdowsim includes models with:
 |--------|-------------------------------|--------------------------|----------|----------|--------|
 | SimAvi | *Simurgh avianus* | Simurgh (mythical bird) | 15,000 | 200 yr | 10 |
 | DivMaz | *Divus mazandarensis* | Div (demon of Mazandaran) | 50,000 | 80 yr | 10 |
-| AzhDra | *Azhdaha draconius* | Azhdaha (dragon) | 5,000 | 500 yr | 10 |
+| AzhDra | *Azhdaha draconius* | Azhdaha (dragon) | 12,000 | 60 yr | 10 |
 | RosHer | *Rostam heroicus* | Rostam-lineage (hero dynasty) | 25,000 | 35 yr | 10 |
 | RakEqu | *Rakhsh equinus* | Rakhsh (mythical steed) | 3,000 | 25 yr | 10 |
 | ZalAlb | *Zal albinus* | Zal (raised by Simurgh) | 20,000 | 35 yr | 10 |
@@ -79,7 +79,7 @@ Unlike the other catalogs, every species in stdferdowsim includes models with:
 | KayDyn | *Kayanian dynasticus* | Kayanian (heroic dynasty) | 45,000 | 30 yr | 10 |
 | BahFir | *Bahram firesteed* | Bahram-kind | 35,000 | 30 yr | 10 |
 | PahDiv | *Pahlavan divanus* | Pahlavan (hero-monster hybrid) | 28,000 | 35 yr | 10 |
-| SorWiz | *Sorcerer wizardus* | Sorcerer (jadugar) | 30,000 | 50 yr | 10 |
+| SorWiz | *Sorcerer wizardus* | Sorcerer (jadugar) | 30,000 | 200 yr | 10 |
 | DouGia | *Dough giant* | Div-e Sepid (White Demon) | 4,000 | 120 yr | 10 |
 | AfrHor | *Afrasiyab horrens* | Afrasiyab (Turanian warlord) | 65,000 | 28 yr | 10 |
 | TurNom | *Turanian nomadicus* | Turanian (steppe nomad) | 120,000 | 22 yr | 10 |
@@ -122,7 +122,7 @@ Unlike the other catalogs, every species in stdferdowsim includes models with:
 | ID | Species | Common Name | Ne | Gen Time | Models |
 |--------|-------------------------------|--------------------------|----------|----------|--------|
 | NarHer | *Nart heronius* | Nart-spirit (Caucasian-Iranian) | 22,000 | 28 yr | 10 |
-| MarMor | *Marduk mortalis* | Marduk-spirit (Mesopotamian) | 75,000 | 45 yr | 10 |
+| MarMor | *Marduk mortalis* | Marduk-spirit (Mesopotamian) | 75,000 | 300 yr | 10 |
 
 ## Quick Start
 

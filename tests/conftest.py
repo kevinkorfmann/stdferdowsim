@@ -18,40 +18,20 @@ def _get_slim_major():
 
 SLIM_MAJOR = _get_slim_major()
 
-# Species IDs in the stdferdowsim catalog (German folklore)
+# Species IDs in the stdferdowsim catalog (Shahnameh mythology)
 CATALOG_SPECIES = {
-    "ZweBerg",
-    "NixRhe",
-    "RueHar",
-    "FraHol",
-    "LorRhe",
-    "SchWar",
-    "WilJae",
-    "WerWol",
-    "LinDra",
-    "KobHau",
-    "HeiCol",
-    "FeeFlu",
-    "ErlKoe",
-    "AlpNac",
-    "WolBay",
-    "BerAlp",
-    "MooBay",
-    "PukPru",
-    "OstBal",
-    "MasLak",
-    "RumSti",
-    "SieRab",
-    "BreSta",
-    "SaxErz",
-    "PomBal",
-    "AscPut",
+    "SimAvi", "DivMaz", "PriJin", "AzhDra", "HumBir", "ManTig",
+    "PerPar", "AlDem", "RosHer", "RakEqu", "JamPis", "KayDyn",
+    "SorWiz", "GhoUnd", "BahFir", "ZalAlb", "RudSim", "FarGlo",
+    "SenBir", "ChaGri", "GavPri", "DaeWar", "NarHer", "ShaSha",
+    "DouGia", "GulRos", "PahDiv", "EsfSmi", "TurNom", "AfrHor",
+    "KhiWis", "MitSol", "YazGua", "ZorPri", "DraAng", "MarMor",
 }
 
 # Reference species for test_cli / test_slim_engine (needs dem model + pops)
-REFERENCE_SPECIES_ID = "ZweBerg"
-REFERENCE_POP = "BlackForest"
-REFERENCE_MODEL = "BlackForest_1D12"
+REFERENCE_SPECIES_ID = "SimAvi"
+REFERENCE_POP = "Main"
+REFERENCE_MODEL = "Constant_1F10"
 REFERENCE_CONTIG = "1"
 REFERENCE_LENGTH = 1_000_000
 
@@ -84,8 +64,8 @@ def pytest_ignore_collect(collection_path, config):
         stem = path.stem
         if stem in SKIP_SPECIES_TEST_MODULES:
             return True
-        # Skip SLiM engine tests when SLiM 4.x is installed (API incompatible)
-        if stem == "test_slim_engine" and SLIM_MAJOR >= 4:
+        # Skip SLiM engine tests when SLiM is unavailable or SLiM 4.x (API incompatible)
+        if stem == "test_slim_engine" and (SLIM_MAJOR == 0 or SLIM_MAJOR >= 4):
             return True
         # test_cli and test_slim_engine run if catalog has at least one species
         if stem in ("test_cli", "test_slim_engine"):

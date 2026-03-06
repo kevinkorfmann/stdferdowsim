@@ -388,11 +388,11 @@ class TestBrowningWarning:
 
 class TestMutationRates:
     def test_mutation_rate_warning(self):
-        species = stdferdowsim.get_species("ZweBerg")
-        model = copy.deepcopy(species.get_demographic_model("BlackForest_1D12"))
+        species = stdferdowsim.get_species("SimAvi")
+        model = copy.deepcopy(species.get_demographic_model("Constant_1F10"))
         # Use contig with different mutation rate so engine warns
         contig = species.get_contig("1", mutation_rate=1e-8)
-        samples = {"BlackForest": 5}
+        samples = {"Main": 5}
         for engine in stdferdowsim.all_engines():
             if engine.id == "slim":
                 continue  # SLiM has separate_sexes issues with catalog species
@@ -406,8 +406,8 @@ class TestMutationRates:
         "error:.*model has mutation rate.*but this simulation used.*"
     )
     def test_mutation_rate_match(self):
-        species = stdferdowsim.get_species("ZweBerg")
-        model = copy.deepcopy(species.get_demographic_model("BlackForest_1D12"))
+        species = stdferdowsim.get_species("SimAvi")
+        model = copy.deepcopy(species.get_demographic_model("Constant_1F10"))
         # Contig with different mutation rate than model
         contig = species.get_contig("1", mutation_rate=1e-8)
         assert model.mutation_rate != contig.mutation_rate
@@ -418,7 +418,7 @@ class TestMutationRates:
         contig = species.get_contig(length=100, mutation_rate=model.mutation_rate)
         assert model.mutation_rate == contig.mutation_rate
 
-        samples = {"BlackForest": 5}
+        samples = {"Main": 5}
         for engine in stdferdowsim.all_engines():
             if engine.id == "slim":
                 continue
@@ -428,13 +428,13 @@ class TestMutationRates:
 class TestRecombinationRates:
     @pytest.mark.skip(reason="Catalog demographic models may not set recombination_rate")
     def test_recombination_rate_warning(self):
-        species = stdferdowsim.get_species("ZweBerg")
-        model = copy.deepcopy(species.get_demographic_model("BlackForest_1D12"))
+        species = stdferdowsim.get_species("SimAvi")
+        model = copy.deepcopy(species.get_demographic_model("Constant_1F10"))
         # Use contig with different recombination rate so engine warns
         contig = species.get_contig(
             "1", mutation_rate=model.mutation_rate, recombination_rate=1e-8
         )
-        samples = {"BlackForest": 1}
+        samples = {"Main": 1}
         for engine in stdferdowsim.all_engines():
             if engine.id == "slim":
                 continue
@@ -449,8 +449,8 @@ class TestRecombinationRates:
         "error:.*model has recombination rate.*but this simulation used.*"
     )
     def test_recombination_rate_match(self):
-        species = stdferdowsim.get_species("ZweBerg")
-        model = copy.deepcopy(species.get_demographic_model("BlackForest_1D12"))
+        species = stdferdowsim.get_species("SimAvi")
+        model = copy.deepcopy(species.get_demographic_model("Constant_1F10"))
         # Contig with different recombination rate than model
         contig = species.get_contig("1", recombination_rate=1e-8)
         assert model.recombination_rate != contig.recombination_map.mean_rate
@@ -465,7 +465,7 @@ class TestRecombinationRates:
         )
         assert model.recombination_rate == contig.recombination_map.mean_rate
 
-        samples = {"BlackForest": 1}
+        samples = {"Main": 1}
         for engine in stdferdowsim.all_engines():
             if engine.id == "slim":
                 continue

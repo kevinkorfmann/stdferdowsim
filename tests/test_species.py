@@ -25,13 +25,13 @@ class TestSpecies:
 
     def test_ensembl_id(self):
         # Test the Ensembl species ID for some known species.
-        species = stdferdowsim.get_species("ZweBerg")
-        assert species.ensembl_id == "zwergus_bergensis"
-        species = stdferdowsim.get_species("FraHol")
-        assert species.ensembl_id == "holle_hesseensis"
+        species = stdferdowsim.get_species("SimAvi")
+        assert species.ensembl_id == "simurgh_avianus"
+        species = stdferdowsim.get_species("DivMaz")
+        assert species.ensembl_id == "divus_mazandarensis"
 
     def test_get_known_species(self):
-        good = ["ZweBerg", "FraHol"]
+        good = ["SimAvi", "DivMaz"]
         for species_id in good:
             species = stdferdowsim.get_species(species_id)
             assert isinstance(species, stdferdowsim.Species)
@@ -44,14 +44,14 @@ class TestSpecies:
                 stdferdowsim.get_species(species_name)
 
     def test_add_duplicate_species(self):
-        species = stdferdowsim.get_species("ZweBerg")
+        species = stdferdowsim.get_species("SimAvi")
         with pytest.raises(ValueError):
             stdferdowsim.register_species(species)
 
     @pytest.mark.skip(reason="Catalog species have no genetic maps")
     def test_get_known_genetic_map(self):
         good = ["HapMapII_GRCh37", "DeCodeSexAveraged_GRCh36"]
-        species = stdferdowsim.get_species("ZweBerg")
+        species = stdferdowsim.get_species("SimAvi")
         for name in good:
             gmap = species.get_genetic_map(name)
             assert isinstance(gmap, stdferdowsim.GeneticMap)
@@ -59,33 +59,33 @@ class TestSpecies:
 
     def test_get_unknown_genetic_map(self):
         bad = ["GDXXX", "", None]
-        species = stdferdowsim.get_species("ZweBerg")
+        species = stdferdowsim.get_species("SimAvi")
         for name in bad:
             with pytest.raises(ValueError):
                 species.get_genetic_map(name)
 
     @pytest.mark.skip(reason="Catalog species have no genetic maps")
     def test_add_duplicate_genetic_map(self):
-        species = stdferdowsim.get_species("ZweBerg")
+        species = stdferdowsim.get_species("SimAvi")
         genetic_map = species.get_genetic_map("HapMapII_GRCh37")
         with pytest.raises(ValueError):
             species.add_genetic_map(genetic_map)
 
     def test_add_duplicate_model(self):
-        species = stdferdowsim.get_species("ZweBerg")
-        model = species.get_demographic_model("BlackForest_1D12")
+        species = stdferdowsim.get_species("SimAvi")
+        model = species.get_demographic_model("Constant_1F10")
         with pytest.raises(ValueError):
             species.add_demographic_model(model)
 
     @pytest.mark.skip(reason="Catalog species may have no DFEs")
     def test_add_duplicate_dfe(self):
-        species = stdferdowsim.get_species("ZweBerg")
+        species = stdferdowsim.get_species("SimAvi")
         model = species.get_dfe("Gamma_K17")
         with pytest.raises(ValueError):
             species.add_dfe(model)
 
     def test_get_unknown_dfe(self):
-        species = stdferdowsim.get_species("ZweBerg")
+        species = stdferdowsim.get_species("SimAvi")
         bad = ["Fakedfe_K17", "", None]
         for name in bad:
             with pytest.raises(ValueError):
@@ -93,14 +93,14 @@ class TestSpecies:
 
     def test_get_unknown_annotation(self):
         bad = ["GDXXX", "", None]
-        species = stdferdowsim.get_species("ZweBerg")
+        species = stdferdowsim.get_species("SimAvi")
         for name in bad:
             with pytest.raises(ValueError):
                 species.get_annotations(name)
 
     @pytest.mark.skip(reason="Catalog species may have no annotations")
     def test_add_duplicate_annotation(self):
-        species = stdferdowsim.get_species("ZweBerg")
+        species = stdferdowsim.get_species("SimAvi")
         an = species.annotations[0]
         with pytest.raises(ValueError):
             species.add_annotations(an)
@@ -264,14 +264,14 @@ class TestAllGenomes:
 
 class TestGetContig:
     """
-    Tests for the get contig method (using catalog species ZweBerg).
+    Tests for the get contig method (using catalog species SimAvi).
     """
 
-    species = stdferdowsim.get_species("ZweBerg")
+    species = stdferdowsim.get_species("SimAvi")
 
     @pytest.mark.filterwarnings("ignore::stdferdowsim.DeprecatedFeatureWarning")
     def test_length_multiplier(self):
-        # ZweBerg chromosome "1"
+        # SimAvi chromosome "1"
         contig1 = self.species.get_contig("1")
         for x in [0.125, 1.0, 2.0]:
             contig2 = self.species.get_contig("1", length_multiplier=x)
