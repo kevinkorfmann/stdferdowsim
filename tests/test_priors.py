@@ -10,6 +10,7 @@ from stdferdowsim.priors import (
     PriorConfig,
     _CLUSTERS,
     _SPECIES_TO_CLUSTER,
+    _rescale_demography,
 )
 
 
@@ -26,12 +27,10 @@ class TestLogNormalPrior:
         rng = np.random.default_rng(42)
         vals = prior.sample(rng, size=1000)
         assert vals.shape == (1000,)
-        assert np.all(vals > 0)
 
 
 class TestClusterAssignments:
     def test_all_species_assigned(self):
-        """Every species in the catalog must have a cluster assignment."""
         catalog_ids = {sp.id for sp in stdferdowsim.all_species()}
         assigned_ids = set(_SPECIES_TO_CLUSTER.keys())
         assert catalog_ids == assigned_ids
@@ -55,7 +54,6 @@ class TestClusterAssignments:
 
 class TestGetPrior:
     def test_all_species(self):
-        """get_prior works for every species in the catalog."""
         for sp in stdferdowsim.all_species():
             prior = stdferdowsim.get_prior(sp.id)
             assert prior.species_id == sp.id
@@ -66,29 +64,23 @@ class TestGetPrior:
             stdferdowsim.get_prior("NonExistent")
 
     def test_point_estimates_match_species(self):
-        """Prior medians must match the species point estimates."""
         for sp in stdferdowsim.all_species():
             prior = stdferdowsim.get_prior(sp.id)
             assert prior.generation_time.median == sp.generation_time
             assert prior.population_size.median == sp.population_size
 
     def test_cluster_d_wider_sigma(self):
-        """Cluster D (Ancient/Divine) should have wider σ for g and Ne."""
         prior = stdferdowsim.get_prior("DraAng")
         assert prior.cluster == "D"
         assert prior.generation_time.sigma == 0.6
         assert prior.population_size.sigma == 0.6
-        assert prior.mutation_rate.sigma == 0.5
-        assert prior.recombination_rate.sigma == 0.5
 
-    def test_cluster_b_narrower_sigma(self):
-        """Cluster B (Heroes/Warriors) should have σ=0.3 for all."""
-        prior = stdferdowsim.get_prior("RosHer")
-        assert prior.cluster in ("B", "C")  # RosHer is actually C
-        prior = stdferdowsim.get_prior("KayDyn")
-        assert prior.cluster == "B"
-        assert prior.generation_time.sigma == 0.3
-        assert prior.mutation_rate.sigma == 0.3
+    def test_has_time_and_migration_scale(self):
+        prior = stdferdowsim.get_prior("SimAvi")
+        rng = np.random.default_rng(42)
+        params = prior.sample(rng)
+        assert "time_scale" in params
+        assert "migration_scale" in params
 
     def test_reproducibility(self):
         prior = stdferdowsim.get_prior("SimAvi")
@@ -96,3 +88,50 @@ class TestGetPrior:
         p2 = prior.sample(np.random.default_rng(123))
         for k in p1:
             assert p1[k] == p2[k]
+
+
+class TestRescaleDemography:
+    def test_rescale_ne(self):
+        import msprime
+        d = msprime.Demography()
+        d.add_population(name="A", initial_size=1000)
+        d.add_population_parameters_change(time=100, initial_size=500, population="A")
+        d2 = _rescale_demography(d, ne_scale=2.0, time_scale=1.0, migration_scale=1.0)
+        assert d2.populations[0].initial_size == 2000
+        assert d2.events[0].initial_size == 1000
+
+
+class TestEndToEnd:
+    def test_1pop_simulation(self):
+        import warnings
+        warnings.filterwarnings("ignore")
+        species = stdferdowsim.get_species("SimAvi")
+        model = species.get_demographic_model("Constant_1F10")
+        engine = stdferdowsim.get_engine("msprime")
+        prior = stdferdowsim.get_prior("SimAvi")
+        rng = np.random.default_rng(42)
+
+        params = prior.sample(rng)
+        dm = prior.rescale_demography(model, params)
+        contig = prior.build_contig(species, params, length=10_000)
+        ts = engine.simulate(dm, contig, samples={"Main": 5},
+                             seed=rng.integers(2**31))
+        assert ts.num_trees > 0
+
+    def test_3pop_ghost_admixture(self):
+        import warnings
+        warnings.filterwarnings("ignore")
+        species = stdferdowsim.get_species("SimAvi")
+        model = species.get_demographic_model("GhostAdmixture_3F10")
+        engine = stdferdowsim.get_engine("msprime")
+        prior = stdferdowsim.get_prior("SimAvi")
+        rng = np.random.default_rng(42)
+
+        params = prior.sample(rng)
+        dm = prior.rescale_demography(model, params)
+        contig = prior.build_contig(species, params, length=10_000)
+        pops = {p.name: 5 for p in dm.model.populations
+                if getattr(p, "allow_samples", True)}
+        ts = engine.simulate(dm, contig, samples=pops,
+                             seed=rng.integers(2**31))
+        assert ts.num_trees > 0

@@ -1,8 +1,9 @@
 """
 Prior distributions over species parameters for training-data generation.
 
-Each species has LogNormal priors over four parameters:
-generation_time, population_size, mutation_rate, and recombination_rate.
+Each species has LogNormal priors over six parameters:
+generation_time, population_size, mutation_rate, recombination_rate,
+time_scale, and migration_scale.
 Priors are centred on the species' point estimate with cluster-aware spread.
 
 Usage::
@@ -10,18 +11,23 @@ Usage::
     import stdferdowsim
     import numpy as np
 
-    prior = stdferdowsim.get_prior("SimAvi")
-    rng = np.random.default_rng(42)
+    species = stdferdowsim.get_species("SimAvi")
+    model   = species.get_demographic_model("GhostAdmixture_3F10")
+    engine  = stdferdowsim.get_engine("msprime")
+    prior   = stdferdowsim.get_prior("SimAvi")
+    rng     = np.random.default_rng(42)
 
-    # Single draw
-    params = prior.sample(rng)
-
-    # Multiple draws
-    params = prior.sample(rng, size=1000)
-    # params["generation_time"]  -> np.array of shape (1000,)
+    params     = prior.sample(rng)
+    demography = prior.rescale_demography(model, params)
+    contig     = prior.build_contig(species, params, length=100_000)
+    ts = engine.simulate(demography, contig,
+                         samples={"Main": 20, "Secondary": 10},
+                         seed=rng.integers(2**31))
 """
 
+import copy
 import math
+
 import numpy as np
 
 
@@ -57,40 +63,85 @@ class LogUniformPrior:
         return f"LogUniformPrior(low={self.low:.4g}, high={self.high:.4g})"
 
 
+def _rescale_demography(demography, ne_scale, time_scale, migration_scale):
+    """Return a deep copy of an msprime.Demography with rescaled parameters."""
+    import msprime
+
+    d = copy.deepcopy(demography)
+
+    for pop in d.populations:
+        if pop.initial_size is not None:
+            pop.initial_size *= ne_scale
+
+    if d.migration_matrix is not None:
+        d.migration_matrix = d.migration_matrix * migration_scale
+
+    for ev in d.events:
+        if hasattr(ev, "time") and ev.time is not None:
+            ev.time *= time_scale
+        if isinstance(ev, msprime.PopulationParametersChange):
+            if ev.initial_size is not None:
+                ev.initial_size *= ne_scale
+        if isinstance(ev, msprime.MigrationRateChange):
+            if ev.rate is not None:
+                ev.rate *= migration_scale
+
+    return d
+
+
 class PriorConfig:
     """Prior configuration for a single species."""
 
     def __init__(self, species_id, cluster, generation_time, population_size,
-                 mutation_rate, recombination_rate):
+                 mutation_rate, recombination_rate, time_scale,
+                 migration_scale):
         self.species_id = species_id
         self.cluster = cluster
         self.generation_time = generation_time
         self.population_size = population_size
         self.mutation_rate = mutation_rate
         self.recombination_rate = recombination_rate
+        self.time_scale = time_scale
+        self.migration_scale = migration_scale
 
     def sample(self, rng, size=None):
         """Sample parameters from the prior.
 
-        Parameters
-        ----------
-        rng : numpy.random.Generator
-            Random number generator (e.g. ``np.random.default_rng(42)``).
-        size : int, optional
-            Number of samples.  If None, returns scalar values.
-
-        Returns
-        -------
-        dict
-            Keys: ``generation_time``, ``population_size``,
-            ``mutation_rate``, ``recombination_rate``.
+        Returns dict with keys: generation_time, population_size,
+        mutation_rate, recombination_rate, time_scale, migration_scale.
         """
         return {
             "generation_time": self.generation_time.sample(rng, size),
             "population_size": self.population_size.sample(rng, size),
             "mutation_rate": self.mutation_rate.sample(rng, size),
             "recombination_rate": self.recombination_rate.sample(rng, size),
+            "time_scale": self.time_scale.sample(rng, size),
+            "migration_scale": self.migration_scale.sample(rng, size),
         }
+
+    def rescale_demography(self, demographic_model, params):
+        """Return a rescaled DemographicModel from sampled parameters."""
+        from . import get_species
+
+        sp = get_species(self.species_id)
+        ne_scale = params["population_size"] / sp.population_size
+        rescaled_msp = _rescale_demography(
+            demographic_model.model,
+            ne_scale=ne_scale,
+            time_scale=params["time_scale"],
+            migration_scale=params["migration_scale"],
+        )
+        dm_copy = copy.copy(demographic_model)
+        dm_copy.model = rescaled_msp
+        return dm_copy
+
+    def build_contig(self, species, params, length):
+        """Build a contig with sampled mutation and recombination rates."""
+        return species.get_contig(
+            length=length,
+            mutation_rate=params["mutation_rate"],
+            recombination_rate=params["recombination_rate"],
+        )
 
     def __repr__(self):
         return (
@@ -100,11 +151,6 @@ class PriorConfig:
 
 
 # ── Cluster assignments ──────────────────────────────────────────────
-# Cluster A: Avian/Celestial    (8 species) — high r, low μ
-# Cluster B: Heroes/Warriors   (11 species) — moderate, balanced
-# Cluster C: Monsters/Demons   (10 species) — near-balanced to μ-leaning
-# Cluster D: Ancient/Divine     (7 species) — μ-dominated
-
 _CLUSTERS = {
     "A": [
         "FarGlo", "GavPri", "SimAvi", "AzhDra",
@@ -124,15 +170,14 @@ _CLUSTERS = {
     ],
 }
 
-# σ values per cluster:  (g, Ne, μ, r)
+# σ values per cluster:  (g, Ne, μ, r, time_scale, migration_scale)
 _SIGMA = {
-    "A": (0.3, 0.3, 0.4, 0.4),
-    "B": (0.3, 0.3, 0.3, 0.3),
-    "C": (0.3, 0.3, 0.4, 0.4),
-    "D": (0.6, 0.6, 0.5, 0.5),
+    "A": (0.3, 0.3, 0.4, 0.4, 0.3, 0.5),
+    "B": (0.3, 0.3, 0.3, 0.3, 0.3, 0.5),
+    "C": (0.3, 0.3, 0.4, 0.4, 0.3, 0.5),
+    "D": (0.6, 0.6, 0.5, 0.5, 0.5, 0.5),
 }
 
-# Reverse lookup: species_id → cluster letter
 _SPECIES_TO_CLUSTER = {}
 for _cluster, _ids in _CLUSTERS.items():
     for _sid in _ids:
@@ -140,17 +185,7 @@ for _cluster, _ids in _CLUSTERS.items():
 
 
 def get_prior(species_id):
-    """Return the PriorConfig for a species.
-
-    Parameters
-    ----------
-    species_id : str
-        Species identifier (e.g. ``"SimAvi"``).
-
-    Returns
-    -------
-    PriorConfig
-    """
+    """Return the PriorConfig for a species."""
     from . import get_species
 
     if species_id not in _SPECIES_TO_CLUSTER:
@@ -160,7 +195,7 @@ def get_prior(species_id):
         )
 
     cluster = _SPECIES_TO_CLUSTER[species_id]
-    sig_g, sig_ne, sig_mu, sig_r = _SIGMA[cluster]
+    sig_g, sig_ne, sig_mu, sig_r, sig_t, sig_m = _SIGMA[cluster]
 
     sp = get_species(species_id)
     chroms = [c for c in sp.genome.chromosomes if "mito" not in c.id]
@@ -174,4 +209,6 @@ def get_prior(species_id):
         population_size=LogNormalPrior(sp.population_size, sig_ne),
         mutation_rate=LogNormalPrior(mu_est, sig_mu),
         recombination_rate=LogNormalPrior(r_est, sig_r),
+        time_scale=LogNormalPrior(1.0, sig_t),
+        migration_scale=LogNormalPrior(1.0, sig_m),
     )
