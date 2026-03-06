@@ -284,7 +284,6 @@ def _six_pop_extinction_recolonization():
             msprime.PopulationConfiguration(initial_size=1200, metadata=_pop_recolon.asdict()),
         ],
         demographic_events=[
-            msprime.PopulationParametersChange(time=2000, initial_size=500, population_id=5),
             msprime.MassMigration(time=2000, source=5, destination=1, proportion=1.0),
             msprime.MassMigration(time=3000, source=3, destination=0, proportion=1.0),
             msprime.MassMigration(time=10000, source=4, destination=0, proportion=1.0),
