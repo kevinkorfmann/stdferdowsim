@@ -117,6 +117,33 @@ The 36 species are grouped into thematic categories:
   Marduk-spirit (MarMor).
 
 
+Prior sampling
+--------------
+
+Each species has **prior distributions** over its four key parameters
+(generation time, Ne, mutation rate, recombination rate), with
+cluster-aware spread:
+
+- **Cluster A** (Avian/Celestial, 8 species): σ=0.3 for g/Ne, σ=0.4 for μ/r
+- **Cluster B** (Heroes/Warriors, 11 species): σ=0.3 for all
+- **Cluster C** (Monsters/Demons, 10 species): σ=0.3 for g/Ne, σ=0.4 for μ/r
+- **Cluster D** (Ancient/Divine, 7 species): σ=0.6 for g/Ne, σ=0.5 for μ/r
+
+Usage::
+
+    import stdferdowsim
+    import numpy as np
+
+    prior = stdferdowsim.get_prior("SimAvi")
+    rng = np.random.default_rng(42)
+
+    # Single draw
+    params = prior.sample(rng)
+
+    # Generate 1000 parameter sets
+    params = prior.sample(rng, size=1000)
+
+
 First steps
 -----------
 
