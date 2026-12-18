@@ -173,6 +173,14 @@ From source (editable):
 pip install -e .
 ```
 
+### SLiM engine (optional)
+
+The SLiM engine needs [SLiM](https://messerlab.org/slim/) 5.0 or later (and earlier than 6.0), with `slim` on your `PATH`. The engine option goes before the species, and forwards-time simulations of large populations need a scaling factor:
+
+```bash
+stdferdowsim -e slim --slim-scaling-factor 50 SimAvi -d Constant_1F10 -L 10000 -o simurgh.trees Main:10
+```
+
 ## Citation
 
 This project is a fork of [stdpopsim](https://stdpopsim.org). If you use the simulation framework, please cite:

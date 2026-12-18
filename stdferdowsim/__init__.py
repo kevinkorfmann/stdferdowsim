@@ -1,4 +1,5 @@
-# Main entry point for stdferdowsim (fork catalog for Persian mythology and the Shahnameh)
+# Main entry point for stdferdowsim, a fork of stdpopsim with a catalog for Persian
+# mythology and the Shahnameh.
 
 __version__ = "undefined"
 try:

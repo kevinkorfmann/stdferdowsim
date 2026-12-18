@@ -64,7 +64,9 @@ class TestProvenance:
         d_stdferdowsim = cli.get_provenance_dict()
         d_tskit = tskit.provenance.get_provenance_dict()
         assert d_stdferdowsim["environment"]["os"] == d_tskit["environment"]["os"]
-        assert d_stdferdowsim["environment"]["python"] == d_tskit["environment"]["python"]
+        assert (
+            d_stdferdowsim["environment"]["python"] == d_tskit["environment"]["python"]
+        )
 
     def test_libraries(self):
         libs = cli.get_provenance_dict()["environment"]["libraries"]
@@ -181,9 +183,7 @@ class TestHomoSapiensArgumentParser:
         assert args.samples == ["Main:2"]
         assert args.cache_dir == "cache_dir"
 
-        args = parser.parse_args(
-            ["--cache-dir", "/some/cache_dir", cmd, "Main:2"]
-        )
+        args = parser.parse_args(["--cache-dir", "/some/cache_dir", cmd, "Main:2"])
         assert args.samples == ["Main:2"]
         assert args.cache_dir == "/some/cache_dir"
 
@@ -217,29 +217,29 @@ class TestEndToEnd:
         assert ts.num_samples == num_samples
 
     def test_homsap_seed(self):
-        cmd = "SimAvi -c 1 --right 6444417 -s 1234 pop_0:10"
+        cmd = "SimAvi -c 1 --right 644441 -s 1234 pop_0:10"
         self.verify(cmd, num_samples=20, seed=1234)
 
     def test_homsap_constant(self):
         # No -d: default model uses pop_0
-        cmd = "SimAvi -c 1 --right 6444417 pop_0:5"
+        cmd = "SimAvi -c 1 --right 644441 pop_0:5"
         self.verify(cmd, num_samples=10)
 
     def test_tennessen_two_pop_ooa(self):
         # Use two-pop model (TwoPopSplit_2F10) to sample from both populations
-        cmd = "SimAvi -c 1 --right 6444417 -d TwoPopSplit_2F10 Main:2 Secondary:3"
+        cmd = "SimAvi -c 1 --right 644441 -d TwoPopSplit_2F10 Main:2 Secondary:3"
         self.verify(cmd, num_samples=10)
 
     def test_gutenkunst_three_pop_ooa(self):
-        cmd = "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 Main:5"
+        cmd = "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 Main:5"
         self.verify(cmd, num_samples=10)
 
     def test_browning_america(self):
-        cmd = "SimAvi -c 1 --right 2489564 -d Constant_1F10 Main:5"
+        cmd = "SimAvi -c 1 --right 248956 -d Constant_1F10 Main:5"
         self.verify(cmd, num_samples=10)
 
     def test_ragsdale_archaic(self):
-        cmd = "SimAvi -c 1 --right 2489564 -d Constant_1F10 Main:5"
+        cmd = "SimAvi -c 1 --right 248956 -d Constant_1F10 Main:5"
         self.verify(cmd, num_samples=10)
 
     def test_dromel_constant(self):
@@ -621,7 +621,7 @@ class TestWriteBibtex:
             filename = pathlib.Path(tmpdir) / "output.trees"
             bibfile = pathlib.Path(tmpdir) / "bib.bib"
             full_cmd = (
-                f"SimAvi -c 1 --right 6444417 Main:10 "
+                f"SimAvi -c 1 --right 644441 Main:10 "
                 f"-o {filename} -d TwoPopSplit_2F10 --seed={seed} "
                 f"--bibtex={bibfile}"
             )
@@ -737,15 +737,15 @@ class TestWriteCitations:
             )
         # Engine citations must appear in output
         for citation in engine.citations:
-            assert citation.author in output or citation.doi in output, (
-                f"engine citation not written for {engine.id}"
-            )
+            assert (
+                citation.author in output or citation.doi in output
+            ), f"engine citation not written for {engine.id}"
             assert str(citation.year) in output
         # Genetic map citations (if any) must appear
         for citation in genetic_map.citations:
-            assert citation.author in output or citation.doi in output, (
-                f"genetic map citation not written for {genetic_map.id}"
-            )
+            assert (
+                citation.author in output or citation.doi in output
+            ), f"genetic map citation not written for {genetic_map.id}"
             assert str(citation.year) in output
         # Model citations: at least "please cite" and model id should be present
         assert "please cite" in output.lower()
@@ -1104,28 +1104,25 @@ class TestSampleCountParser:
     def test_deprecated_positional_samples(self):
         # TwoPopSplit_2F10 has 2 populations: Main, Secondary.
         # Deprecated positional args specify haploids (nodes), not individuals.
-        cmd = "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 5"
+        cmd = "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 5"
         self.verify(cmd, num_samples=[5, 0])
-        cmd = "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 5 10"
+        cmd = "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 5 10"
         self.verify(cmd, num_samples=[5, 10])
-        cmd = "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 5 0"
+        cmd = "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 5 0"
         self.verify(cmd, num_samples=[5, 0])
 
     def test_population_sample_pairs(self):
-        cmd = "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 Main:5"
+        cmd = "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 Main:5"
         self.verify(cmd, num_samples=[10, 0])
-        cmd = (
-            "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 Secondary:5 Main:10"
-        )
+        cmd = "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 Secondary:5 Main:10"
         self.verify(cmd, num_samples=[20, 10])
 
     def test_bad_sample_specification(self):
         for cmd in [
-            "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 5 bad",
-            "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 5 Secondary:5",
-            "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 "
-            "Main:5 very:bad",
-            "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 Main=5",
+            "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 5 bad",
+            "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 5 Secondary:5",
+            "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 " "Main:5 very:bad",
+            "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 Main=5",
         ]:
             with pytest.raises(
                 ValueError, match="Sample specification must be in the form"
@@ -1133,9 +1130,6 @@ class TestSampleCountParser:
                 self.verify(cmd, num_samples=[10, 0])
 
     def test_duplicate_sample_specification(self):
-        cmd = (
-            "SimAvi -c 1 --right 2489564 -d TwoPopSplit_2F10 "
-            "Main:5 Main:5"
-        )
+        cmd = "SimAvi -c 1 --right 248956 -d TwoPopSplit_2F10 " "Main:5 Main:5"
         with pytest.raises(ValueError, match="specified more than once"):
             self.verify(cmd, num_samples=[20, 0])
