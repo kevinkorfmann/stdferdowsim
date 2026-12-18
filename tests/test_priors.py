@@ -6,8 +6,6 @@ import pytest
 import stdferdowsim
 from stdferdowsim.priors import (
     LogNormalPrior,
-    LogUniformPrior,
-    PriorConfig,
     _CLUSTERS,
     _SPECIES_TO_CLUSTER,
     _rescale_demography,
@@ -93,6 +91,7 @@ class TestGetPrior:
 class TestRescaleDemography:
     def test_rescale_ne(self):
         import msprime
+
         d = msprime.Demography()
         d.add_population(name="A", initial_size=1000)
         d.add_population_parameters_change(time=100, initial_size=500, population="A")
@@ -100,10 +99,51 @@ class TestRescaleDemography:
         assert d2.populations[0].initial_size == 2000
         assert d2.events[0].initial_size == 1000
 
+    def test_rescale_time_keeps_growth_between_same_sizes(self):
+        # Stretching time must not change the sizes a growing population
+        # has at the ends of an epoch, so the growth rate is divided.
+        import msprime
+
+        d = msprime.Demography()
+        d.add_population(name="A", initial_size=1000, growth_rate=0.01)
+        d.add_population_parameters_change(
+            time=100, initial_size=300, growth_rate=0.02, population="A"
+        )
+        d.add_population_parameters_change(time=200, growth_rate=0, population="A")
+        d2 = _rescale_demography(d, ne_scale=1.0, time_scale=4.0, migration_scale=1.0)
+        assert d2.populations[0].growth_rate == pytest.approx(0.0025)
+        assert d2.events[0].growth_rate == pytest.approx(0.005)
+        before = d.debug().population_size_trajectory([0, 99.9, 150, 250])
+        after = d2.debug().population_size_trajectory([0, 399.6, 600, 1000])
+        np.testing.assert_allclose(before, after, rtol=1e-9)
+
+    def test_rescale_time_moves_ancient_samples(self):
+        import msprime
+
+        d = msprime.Demography()
+        d.add_population(name="A", initial_size=1000)
+        d.add_population(name="B", initial_size=1000, default_sampling_time=50)
+        d.add_population_split(time=80, derived=["B"], ancestral="A")
+        d2 = _rescale_demography(d, ne_scale=1.0, time_scale=0.5, migration_scale=1.0)
+        assert d2.populations[1].default_sampling_time == 25
+        assert d2.events[0].time == 40
+        # B must still exist when it is sampled.
+        msprime.sim_ancestry({"B": 2}, demography=d2, random_seed=1)
+
+    def test_rescale_symmetric_migration(self):
+        import msprime
+
+        d = msprime.Demography.island_model([100, 100], migration_rate=0.1)
+        d.add_symmetric_migration_rate_change(time=10, populations=[0, 1], rate=0.2)
+        d2 = _rescale_demography(d, ne_scale=1.0, time_scale=1.0, migration_scale=0.5)
+        assert d2.migration_matrix[0, 1] == pytest.approx(0.05)
+        assert d2.events[0].rate == pytest.approx(0.1)
+
 
 class TestEndToEnd:
     def test_1pop_simulation(self):
         import warnings
+
         warnings.filterwarnings("ignore")
         species = stdferdowsim.get_species("SimAvi")
         model = species.get_demographic_model("Constant_1F10")
@@ -114,12 +154,12 @@ class TestEndToEnd:
         params = prior.sample(rng)
         dm = prior.rescale_demography(model, params)
         contig = prior.build_contig(species, params, length=10_000)
-        ts = engine.simulate(dm, contig, samples={"Main": 5},
-                             seed=rng.integers(2**31))
+        ts = engine.simulate(dm, contig, samples={"Main": 5}, seed=rng.integers(2**31))
         assert ts.num_trees > 0
 
     def test_3pop_ghost_admixture(self):
         import warnings
+
         warnings.filterwarnings("ignore")
         species = stdferdowsim.get_species("SimAvi")
         model = species.get_demographic_model("GhostAdmixture_3F10")
@@ -130,8 +170,8 @@ class TestEndToEnd:
         params = prior.sample(rng)
         dm = prior.rescale_demography(model, params)
         contig = prior.build_contig(species, params, length=10_000)
-        pops = {p.name: 5 for p in dm.model.populations
-                if getattr(p, "allow_samples", True)}
-        ts = engine.simulate(dm, contig, samples=pops,
-                             seed=rng.integers(2**31))
+        pops = {
+            p.name: 5 for p in dm.model.populations if getattr(p, "allow_samples", True)
+        }
+        ts = engine.simulate(dm, contig, samples=pops, seed=rng.integers(2**31))
         assert ts.num_trees > 0

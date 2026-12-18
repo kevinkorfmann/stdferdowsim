@@ -302,7 +302,8 @@ class PiecewiseConstantSize(DemographicModel):
     .. code-block:: python
 
         model1 = stdferdowsim.PiecewiseConstantSize(N0, (t1, N1))  # One change
-        model2 = stdferdowsim.PiecewiseConstantSize(N0, (t1, N1), (t2, N2))  # Two changes
+        # Two changes
+        model2 = stdferdowsim.PiecewiseConstantSize(N0, (t1, N1), (t2, N2))
     """
 
     def __init__(self, N0, *args):

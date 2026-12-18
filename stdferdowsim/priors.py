@@ -64,7 +64,15 @@ class LogUniformPrior:
 
 
 def _rescale_demography(demography, ne_scale, time_scale, migration_scale):
-    """Return a deep copy of an msprime.Demography with rescaled parameters."""
+    """
+    Return a deep copy of an msprime.Demography with rescaled parameters.
+
+    Population sizes are multiplied by ``ne_scale``, all times (of events and
+    of ancient samples) by ``time_scale`` and migration rates by
+    ``migration_scale``. Exponential growth rates are divided by
+    ``time_scale``, so that a population still grows between the same two
+    sizes over the stretched or compressed epoch.
+    """
     import msprime
 
     d = copy.deepcopy(demography)
@@ -72,6 +80,10 @@ def _rescale_demography(demography, ne_scale, time_scale, migration_scale):
     for pop in d.populations:
         if pop.initial_size is not None:
             pop.initial_size *= ne_scale
+        if pop.growth_rate is not None:
+            pop.growth_rate /= time_scale
+        if pop.default_sampling_time is not None:
+            pop.default_sampling_time *= time_scale
 
     if d.migration_matrix is not None:
         d.migration_matrix = d.migration_matrix * migration_scale
@@ -82,7 +94,15 @@ def _rescale_demography(demography, ne_scale, time_scale, migration_scale):
         if isinstance(ev, msprime.PopulationParametersChange):
             if ev.initial_size is not None:
                 ev.initial_size *= ne_scale
-        if isinstance(ev, msprime.MigrationRateChange):
+            if ev.growth_rate is not None:
+                ev.growth_rate /= time_scale
+        if isinstance(
+            ev,
+            (
+                msprime.MigrationRateChange,
+                msprime.demography.SymmetricMigrationRateChange,
+            ),
+        ):
             if ev.rate is not None:
                 ev.rate *= migration_scale
 
@@ -92,9 +112,17 @@ def _rescale_demography(demography, ne_scale, time_scale, migration_scale):
 class PriorConfig:
     """Prior configuration for a single species."""
 
-    def __init__(self, species_id, cluster, generation_time, population_size,
-                 mutation_rate, recombination_rate, time_scale,
-                 migration_scale):
+    def __init__(
+        self,
+        species_id,
+        cluster,
+        generation_time,
+        population_size,
+        mutation_rate,
+        recombination_rate,
+        time_scale,
+        migration_scale,
+    ):
         self.species_id = species_id
         self.cluster = cluster
         self.generation_time = generation_time
@@ -145,28 +173,55 @@ class PriorConfig:
 
     def __repr__(self):
         return (
-            f"PriorConfig(species_id={self.species_id!r}, "
-            f"cluster={self.cluster!r})"
+            f"PriorConfig(species_id={self.species_id!r}, " f"cluster={self.cluster!r})"
         )
 
 
 # ── Cluster assignments ──────────────────────────────────────────────
 _CLUSTERS = {
     "A": [
-        "FarGlo", "GavPri", "SimAvi", "AzhDra",
-        "HumBir", "KhiWis", "MitSol", "YazGua",
+        "FarGlo",
+        "GavPri",
+        "SimAvi",
+        "AzhDra",
+        "HumBir",
+        "KhiWis",
+        "MitSol",
+        "YazGua",
     ],
     "B": [
-        "ChaGri", "JamPis", "ZorPri", "SenBir", "ZalAlb",
-        "ShaSha", "DouGia", "MarMor", "ManTig", "KayDyn", "PahDiv",
+        "ChaGri",
+        "JamPis",
+        "ZorPri",
+        "SenBir",
+        "ZalAlb",
+        "ShaSha",
+        "DouGia",
+        "MarMor",
+        "ManTig",
+        "KayDyn",
+        "PahDiv",
     ],
     "C": [
-        "RudSim", "EsfSmi", "RosHer", "BahFir", "NarHer",
-        "PerPar", "AfrHor", "GulRos", "SorWiz", "RakEqu",
+        "RudSim",
+        "EsfSmi",
+        "RosHer",
+        "BahFir",
+        "NarHer",
+        "PerPar",
+        "AfrHor",
+        "GulRos",
+        "SorWiz",
+        "RakEqu",
     ],
     "D": [
-        "DivMaz", "TurNom", "PriJin", "DaeWar",
-        "GhoUnd", "AlDem", "DraAng",
+        "DivMaz",
+        "TurNom",
+        "PriJin",
+        "DaeWar",
+        "GhoUnd",
+        "AlDem",
+        "DraAng",
     ],
 }
 

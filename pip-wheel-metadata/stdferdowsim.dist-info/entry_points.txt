@@ -1,3 +1,2 @@
 [console_scripts]
 stdferdowsim = stdferdowsim.cli:stdferdowsim_main
-

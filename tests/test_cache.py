@@ -37,11 +37,25 @@ class TestSetCacheDir(tests.CacheWritingTest):
     def test_environment_var(self):
         try:
             for test in self.paths:
-                os.environ["STDPOPSIM_CACHE"] = test
+                os.environ["STDFERDOWSIM_CACHE"] = test
                 stdferdowsim.set_cache_dir()
                 assert stdferdowsim.get_cache_dir() == pathlib.Path(test)
         finally:
+            os.environ.pop("STDFERDOWSIM_CACHE")
+
+    def test_inherited_environment_var(self):
+        # STDPOPSIM_CACHE was the only name that worked up to 0.1; it is
+        # still read, but our own name takes precedence.
+        try:
+            os.environ["STDPOPSIM_CACHE"] = "/old/path"
+            stdferdowsim.set_cache_dir()
+            assert stdferdowsim.get_cache_dir() == pathlib.Path("/old/path")
+            os.environ["STDFERDOWSIM_CACHE"] = "/new/path"
+            stdferdowsim.set_cache_dir()
+            assert stdferdowsim.get_cache_dir() == pathlib.Path("/new/path")
+        finally:
             os.environ.pop("STDPOPSIM_CACHE")
+            os.environ.pop("STDFERDOWSIM_CACHE", None)
 
 
 class TestCachedData(tests.CacheWritingTest):

@@ -1,44 +1,92 @@
---------
-Upcoming
---------
-
-*No upcoming changes yet.*
-
 --------------------
-[0.1.0] - 2026-02-15
+[0.2.0] - 2026-12-18
 --------------------
 
-First release of **stdferdowsim**: a stdpopsim-based library of demographic and genome
-models for beings from German folklore, fairy tales (Grimm), and regional mythology.
+A maintenance release: bug fixes, a new tutorial, and working tests.
 
-**Catalog**
+**New features**:
 
-- **32 species** and **150 demographic models** (all diploid), with made-up but
-  population-genetically plausible parameters.
-- Species categories: Fairy tale & Grimm (mountain dwarves, Frau Holle, Heinzelmännchen,
-  Kobold), Water & river spirits (Nix, Loreley, Flussfee), Forest & nocturnal spirits
-  (Erlking, Alp, Wilde Jagd), Mountain & regional mythology (Rübezahl, Black Forest spirit),
-  Shape-shifters & mythical beasts (Werwolf, Lindwurm), and others.
-- Geographic focus: Black Forest, Harz, Rhine, Bavaria, Prussia, Saxony, Riesengebirge,
-  and related regions. Demographies tied to narrative (e.g. Frau Holle's well and snow
-  realm, Loreley rock, Rübezahl in the Riesengebirge).
-- Generic demographic models (e.g. piecewise constant size, isolation-with-migration)
-  usable with any species.
+- Prior distributions for the parameters of every species (``stdferdowsim.get_prior``),
+  with ``rescale_demography`` and ``build_contig`` to apply a sampled set of parameters
+  to a model of the catalog.
 
-**Documentation**
+**Breaking changes**:
 
-- Full catalog with genome summaries, chromosomes, and demographic model descriptions.
-- Demography schematic figures (PNG) for all 150 models; generate with
-  ``python docs/generate_demography_figures.py``.
-- "All demographic models" page listing every model with links into the catalog.
-- Installation, tutorial, CLI reference, and API docs.
+- The SLiM engine requires SLiM 5.0 or later, and earlier than 6.0. The scripts it
+  writes never ran on older versions, although 4.0 was accepted; the version is now
+  checked, with an error that says what is needed.
 
-**Implementation**
+- The cache directory is set with the ``STDFERDOWSIM_CACHE`` environment variable.
+  ``STDPOPSIM_CACHE``, which was read before, still works if ``STDFERDOWSIM_CACHE`` is
+  not set.
 
-- Fork of stdpopsim: same API, engines (msprime, SLiM), and workflow; only the species
-  catalog is replaced. Demes-based demographic models.
-- Install: ``pip install stdferdowsim``. Docs: https://stdferdowsim.readthedocs.io/
-  Source: https://github.com/kevinkorfmann/stdferdowsim
+- Python 3.10 or later is required.
+
+**Bug fixes**:
+
+- ``pip install stdferdowsim`` did not install the ``stdferdowsim`` command; only
+  ``python -m stdferdowsim`` worked.
+
+- The SLiM engine failed for every model, with ``KeyError: 'SLiM_mutation_list'``, once
+  pyslim 1.2 was installed. pyslim 1.2 reads the files of the SLiM version after the one
+  that the engine writes scripts for, so pyslim is now required to be earlier than 1.2.
+
+- ``--bibtex`` stopped with an HTTP error, because the citations of the catalog are
+  encyclopedia pages and have no DOI to look up. Their BibTeX entries are now written
+  without the network.
+
+- On the command line, a source that was cited both for a mutation or recombination rate
+  and for something else was left out of the list of citations whenever the rate was
+  overridden by the model. Only the reason is dropped now.
+
+- A SLiM scaling factor that is not a whole number could stop the simulation at the end,
+  when the number of ticks in the metadata was not an integer.
+
+- Links in help texts and warnings pointed to pages that do not exist; they now go to
+  the documentation of ``stdferdowsim`` and of stdpopsim.
+
+- ``rescale_demography`` did not rescale growth rates, the default sampling times of
+  populations, or changes of a symmetric migration rate, when times were rescaled. No
+  model of the catalog has these, so results for the catalog are unchanged.
+
+- In ``SixPopExtRecolon_6F10``, for every species, the recolonised population had a
+  change of size at the moment it was founded, and the model could not be converted to
+  Demes. The change of size is removed.
+
+**Documentation**:
+
+- The tutorial is new, and uses the species of this catalog; it was the stdpopsim
+  tutorial for humans, whose commands did not run here. Every command and code block in
+  it has been run.
+
+- The installation page no longer describes a conda package that does not exist, and the
+  development page is about this repository.
+
+**Maintenance**:
+
+- The tests of the SLiM engine were never run: they were skipped for every version of
+  SLiM, and were written for the human catalog. They are replaced by tests that run a
+  model of every species with SLiM.
+
+- The tests that were inherited for species that are not in this catalog are removed.
+
+- Continuous integration runs on Linux, macOS and Windows with SLiM 5, builds the
+  package, and tests the built wheel with the newest versions of its dependencies.
+
+- Packaging is in ``pyproject.toml`` only, and the version is found from the release
+  tags.
+
+--------------------
+[0.1.0] - 2026-03-05
+--------------------
+
+First release of **stdferdowsim**: the stdpopsim framework with a catalog of 36
+species from Persian mythology and the Shahnameh, each with the same ten
+demographic models, from a single population of constant size to an
+eight-population stepping-stone model with admixture.
+
+The entries below are the history of stdpopsim, which this package was forked
+from.
 
 --------------------
 [0.3.0] - 2025-03-18

@@ -54,10 +54,14 @@ class TestContig(object):
             )
         # must set gc length for bacterial recomb
         with pytest.raises(ValueError, match="Must set.*bacterial recomb"):
-            _ = stdferdowsim.Contig.basic_contig(length=100, bacterial_recombination=True)
+            _ = stdferdowsim.Contig.basic_contig(
+                length=100, bacterial_recombination=True
+            )
         # must set gc length and fraction together otherwise
         with pytest.raises(ValueError, match="without setting"):
-            _ = stdferdowsim.Contig.basic_contig(length=100, gene_conversion_fraction=0.4)
+            _ = stdferdowsim.Contig.basic_contig(
+                length=100, gene_conversion_fraction=0.4
+            )
         with pytest.raises(ValueError, match="without setting"):
             _ = stdferdowsim.Contig.basic_contig(length=100, gene_conversion_length=14)
         # gc_frac must be between 0 and 1 (inclusive)

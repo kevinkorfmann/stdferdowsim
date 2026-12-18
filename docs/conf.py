@@ -64,19 +64,19 @@ html_context = {
 html_theme_options = {
     "sidebar_hide_name": False,
     "light_css_variables": {
-        "color-brand-primary": "#B8860B",       # dark goldenrod
-        "color-brand-content": "#8B6914",        # deep gold
-        "color-admonition-background": "#FFF8E7", # warm cream
-        "color-highlighted-background": "#DAA520", # goldenrod
-        "color-guide-background": "#FFFAF0",     # floral white
+        "color-brand-primary": "#B8860B",  # dark goldenrod
+        "color-brand-content": "#8B6914",  # deep gold
+        "color-admonition-background": "#FFF8E7",  # warm cream
+        "color-highlighted-background": "#DAA520",  # goldenrod
+        "color-guide-background": "#FFFAF0",  # floral white
     },
     "dark_css_variables": {
-        "color-brand-primary": "#DAA520",        # goldenrod
-        "color-brand-content": "#F0C75E",        # light gold
-        "color-background-primary": "#1A1408",   # deep brown-black
-        "color-background-secondary": "#2A2010", # warm dark brown
-        "color-admonition-background": "#2E2410", # dark amber
-        "color-highlighted-background": "#3D2E0F", # deep gold shadow
+        "color-brand-primary": "#DAA520",  # goldenrod
+        "color-brand-content": "#F0C75E",  # light gold
+        "color-background-primary": "#1A1408",  # deep brown-black
+        "color-background-secondary": "#2A2010",  # warm dark brown
+        "color-admonition-background": "#2E2410",  # dark amber
+        "color-highlighted-background": "#3D2E0F",  # deep gold shadow
     },
 }
 
